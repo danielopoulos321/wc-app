@@ -20,8 +20,10 @@
       :root { --top: #0E1730; --bottom: #1A2130; --bg: #10151F; --text: #E8EDF5; }
     }
     /* navy behind the clock, so iOS tints the status bar navy instead of a white haze */
-    html, body { margin: 0; height: 100%; background: var(--top); overflow: hidden; }
+    html, body { margin: 0; height: 100%; background: var(--top); overflow: hidden; overscroll-behavior: none; }
+    /* pinned to the screen so this page itself can never scroll or bounce */
     body {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
       display: flex; flex-direction: column;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text);
     }
