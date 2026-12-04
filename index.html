@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WC Assistant</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WC Assistant">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#14213D">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+  <style>
+    :root { --top: #14213D; --bottom: #FFFFFF; --bg: #F3F6FA; --text: #14213D; }
+    @media (prefers-color-scheme: dark) {
+      :root { --top: #0E1730; --bottom: #1A2130; --bg: #10151F; --text: #E8EDF5; }
+    }
+    html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+    body {
+      display: flex; flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text);
+    }
+    #top { background: var(--top); height: env(safe-area-inset-top); flex: none; }
+    #bottom { background: var(--bottom); height: env(safe-area-inset-bottom); flex: none; }
+    iframe { flex: 1; width: 100%; border: 0; display: block; background: var(--bg); }
+    #ask { flex: 1; padding: 32px 24px; display: none; }
+    #ask input { width: 100%; box-sizing: border-box; font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid #C3CCDB; }
+    #ask button { margin-top: 12px; width: 100%; font-size: 17px; padding: 12px; border: 0; border-radius: 10px; background: #14213D; color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="top"></div>
+  <div id="ask">
+    <p>Enter your app key:</p>
+    <input id="keyBox" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button onclick="useKey(document.getElementById('keyBox').value.trim())">Open</button>
+  </div>
+  <div id="bottom"></div>
+  <script>
+    // The app itself lives on Google (Apps Script). This page just holds it,
+    // full screen, and gives the iPhone its home-screen icon.
+    var APP = 'https://script.google.com/macros/s/AKfycbxSR_RKpYY-AAwAOchKl_ooJLz59HpR5UEORf5qlLEWee8ZC4fc55VbGcOmmevyjFcvlA/exec';
+
+    function store(k) { try { if (k) localStorage.setItem('wcKey', k); return localStorage.getItem('wcKey'); } catch (e) { return k || null; } }
+
+    function useKey(k) {
+      if (!k) return;
+      store(k);
+      // Keep the key in the address (after #, never sent to any server),
+      // so "Add to Home Screen" remembers it.
+      if (location.hash !== '#k=' + encodeURIComponent(k)) history.replaceState(null, '', '#k=' + encodeURIComponent(k));
+      document.getElementById('ask').style.display = 'none';
+      var f = document.createElement('iframe');
+      f.src = APP + '?k=' + encodeURIComponent(k);
+      f.setAttribute('allow', 'clipboard-read; clipboard-write; web-share');
+      document.body.insertBefore(f, document.getElementById('bottom'));
+    }
+
+    var m = location.hash.match(/k=([^&]+)/);
+    var key = m ? decodeURIComponent(m[1]) : store(null);
+    if (key) useKey(key);
+    else document.getElementById('ask').style.display = 'block';
+  </script>
+</body>
+</html>
